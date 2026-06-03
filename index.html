@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6331 Sayılı İSG Kanunu – Uzmanlık Sınavı</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f0f12;--surface:#17171d;--surface2:#1e1e27;--border:#2e2e3e;--accent:#e8c840;--accent2:#f05a28;--text:#e8e8ee;--muted:#888899;--correct:#38c98e;--wrong:#e85050;--correct-bg:rgba(56,201,142,0.10);--wrong-bg:rgba(232,80,80,0.10);--radius:10px;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Source Serif 4',Georgia,serif;font-size:16px;line-height:1.7;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+  .header{background:linear-gradient(135deg,#1a1a22 0%,#12121a 100%);border-bottom:3px solid var(--accent);padding:36px 24px 28px;text-align:center;position:relative;overflow:hidden;}
+  .header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),var(--accent),transparent);}
+  .header .badge{display:inline-block;background:var(--accent);color:#000;font-family:'Oswald',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:4px 14px;border-radius:2px;margin-bottom:14px;}
+  .header h1{font-family:'Oswald',sans-serif;font-size:clamp(22px,4vw,38px);font-weight:700;letter-spacing:1px;color:#fff;text-shadow:0 2px 20px rgba(232,200,64,0.3);margin-bottom:8px;}
+  .header .sub{color:var(--muted);font-size:14px;font-style:italic;}
+  #progress-wrap{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:14px;}
+  #progress-bar-outer{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+  #progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width 0.4s ease;width:0%;}
+  #progress-label{font-family:'Oswald',sans-serif;font-size:13px;color:var(--accent);white-space:nowrap;min-width:80px;text-align:right;}
+  #score-live{font-family:'Oswald',sans-serif;font-size:13px;color:var(--muted);white-space:nowrap;}
+  .main{max-width:860px;margin:0 auto;padding:32px 20px 60px;position:relative;z-index:1;}
+  .q-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:28px;overflow:hidden;transition:border-color 0.3s;}
+  .q-card.answered-correct{border-color:var(--correct);}
+  .q-card.answered-wrong{border-color:var(--wrong);}
+  .q-header{display:flex;align-items:center;gap:12px;padding:14px 20px 0;flex-wrap:wrap;}
+  .q-num{font-family:'Oswald',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);background:rgba(232,200,64,0.08);border:1px solid rgba(232,200,64,0.2);padding:3px 10px;border-radius:3px;white-space:nowrap;}
+  .q-tag{font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:2px 9px;border-radius:20px;}
+  .q-text{padding:14px 20px 16px;font-size:15.5px;color:var(--text);line-height:1.75;}
+  .q-text strong{color:var(--accent);}
+  .q-scenario{margin:0 20px 14px;padding:12px 16px;background:var(--surface2);border-left:3px solid var(--accent2);border-radius:0 6px 6px 0;font-style:italic;font-size:14.5px;color:#ccc;line-height:1.7;}
+  .options{padding:0 20px 20px;display:flex;flex-direction:column;gap:9px;}
+  .opt{display:flex;align-items:flex-start;gap:12px;padding:11px 15px;border-radius:7px;border:1.5px solid var(--border);cursor:pointer;background:var(--surface2);transition:border-color 0.2s,background 0.2s,transform 0.1s;font-size:14.5px;line-height:1.6;position:relative;user-select:none;}
+  .opt:hover:not(.disabled){border-color:var(--accent);background:rgba(232,200,64,0.05);transform:translateX(3px);}
+  .opt .opt-key{font-family:'Oswald',sans-serif;font-weight:700;font-size:13px;color:var(--muted);min-width:20px;margin-top:1px;transition:color 0.2s;}
+  .opt.selected{border-color:var(--accent2);background:rgba(240,90,40,0.08);}
+  .opt.selected .opt-key{color:var(--accent2);}
+  .opt.correct{border-color:var(--correct)!important;background:var(--correct-bg)!important;}
+  .opt.correct .opt-key{color:var(--correct)!important;}
+  .opt.wrong{border-color:var(--wrong)!important;background:var(--wrong-bg)!important;}
+  .opt.wrong .opt-key{color:var(--wrong)!important;}
+  .opt.disabled{cursor:default;}
+  .opt .tick{margin-left:auto;font-size:16px;}
+  .q-submit{margin:4px 20px 20px;padding:10px 24px;font-family:'Oswald',sans-serif;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;background:var(--accent);color:#000;border:none;border-radius:5px;cursor:pointer;transition:opacity 0.2s,transform 0.1s;}
+  .q-submit:hover{opacity:0.88;transform:translateY(-1px);}
+  .q-submit:disabled{opacity:0.3;cursor:default;transform:none;}
+  .q-submit.hidden{display:none;}
+  .explanation{margin:0 20px 20px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:7px;font-size:14px;line-height:1.75;color:#ccc;display:none;}
+  .explanation.visible{display:block;}
+  .explanation .exp-title{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+  .explanation em{color:var(--correct);font-style:normal;font-weight:600;}
+  .explanation del{color:var(--wrong);text-decoration-color:var(--wrong);}
+  .exp-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}
+  .exp-table th{background:rgba(232,200,64,0.1);color:var(--accent);font-family:'Oswald',sans-serif;font-weight:600;padding:7px 10px;text-align:center;border:1px solid var(--border);}
+  .exp-table td{padding:6px 10px;text-align:center;border:1px solid var(--border);color:#ccc;}
+  .exp-table tr:nth-child(even) td{background:rgba(255,255,255,0.02);}
+  .exp-table .hl{color:var(--correct);font-weight:700;}
+  #result-screen{display:none;text-align:center;padding:60px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-top:20px;}
+  #result-screen h2{font-family:'Oswald',sans-serif;font-size:42px;color:var(--accent);margin-bottom:8px;}
+  #result-screen .score-frac{font-family:'Oswald',sans-serif;font-size:64px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0;}
+  #result-screen .score-pct{font-size:18px;color:var(--muted);margin-bottom:24px;}
+  .result-bar-outer{max-width:360px;margin:0 auto 30px;height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
+  .result-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:5px;transition:width 1s ease;}
+  #result-screen .verdict{font-size:22px;margin-bottom:6px;}
+  #result-screen .verdict-sub{color:var(--muted);font-style:italic;font-size:15px;margin-bottom:32px;}
+  .btn-retry{padding:12px 36px;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:var(--accent);color:#000;border:none;border-radius:6px;cursor:pointer;transition:opacity 0.2s;}
+  .btn-retry:hover{opacity:0.85;}
+  #answer-key{margin-top:40px;display:none;}
+  #answer-key.visible{display:block;}
+  .ak-title{font-family:'Oswald',sans-serif;font-size:22px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:8px;margin-bottom:20px;}
+  .ak-row{display:grid;grid-template-columns:36px 1fr auto;align-items:start;gap:12px 16px;padding:12px 16px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);margin-bottom:10px;font-size:14px;}
+  .ak-num{font-family:'Oswald',sans-serif;color:var(--accent);font-size:15px;}
+  .ak-ans{font-family:'Oswald',sans-serif;font-weight:700;font-size:15px;text-align:right;}
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="badge">Uzmanlık Sınavı — Ölçme &amp; Değerlendirme</div>
+  <h1>6331 Sayılı İş Sağlığı ve Güvenliği Kanunu</h1>
+  <p class="sub">Kapsamlı Çoktan Seçmeli Quiz &nbsp;·&nbsp; 25 Soru &nbsp;·&nbsp; Analitik Yaklaşım</p>
+</div>
+<div id="progress-wrap">
+  <div id="progress-bar-outer"><div id="progress-bar"></div></div>
+  <div id="score-live">✓ 0 / ✗ 0</div>
+  <div id="progress-label">0 / 25</div>
+</div>
+<div class="main">
+
+<!-- S1 -->
+<div class="q-card" id="q1">
+  <div class="q-header"><span class="q-num">Soru 1</span><span class="q-tag">İSG Uzmanı / Yetki Belgesi</span><span class="q-tag">Birleşik</span></div>
+  <p class="q-text">Aşağıdaki ifadelerin hangisi veya hangileri <strong>doğrudur?</strong></p>
+  <div class="q-scenario">
+    I. Çalışanın ölümü veya maluliyetiyle sonuçlanacak şekilde vücut bütünlüğünün bozulmasına neden olan iş kazası veya meslek hastalığının meydana gelmesinde ihmali tespit edilen işyeri hekimi veya iş güvenliği uzmanının yetki belgesi askıya alınır.<br><br>
+    II. Çok tehlikeli sınıfta yer alan işyerlerinde (A) sınıfı, tehlikeli sınıfta yer alan işyerlerinde en az (B) sınıfı, az tehlikeli sınıfta yer alan işyerlerinde ise en az (C) sınıfı iş güvenliği uzmanlığı belgesi şartı aranır.<br><br>
+    III. İşyeri hekimi veya iş güvenliği uzmanının görevlerini yerine getirmeleri nedeniyle hakları kısıtlanabilir; ancak iş sözleşmesine son verilemez.<br><br>
+    IV. İş güvenliği uzmanları ve işyeri hekimleri, görevlerini mesleğin gerektirdiği etik ilkeler çerçevesinde yürütür; ancak bu bağımsızlık işverenin talimatlarına uymayı engellemez.
+  </div>
+  <div class="options" data-q="1" data-answer="A">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Yalnız I ve II</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> I, II ve III</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Yalnız II ve IV</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> I, II, III ve IV</div>
+  </div>
+  <button class="q-submit" data-q="1">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp1"><div class="exp-title">Açıklama</div>
+    <em>I. Doğru</em> — Kanun, ölüm veya maluliyetle sonuçlanan kazada ihmali tespit edilen işyeri hekimi veya İSG uzmanının yetki belgesinin askıya alınacağını hükme bağlamıştır.<br><br>
+    <em>II. Doğru</em> — Belge sınıfı eşleşmesi kanunda bu şekilde düzenlenmiştir. "En az" ifadesine dikkat: üst sınıf belge sahibi alt tehlike sınıfında da çalışabilir.<br><br>
+    <del>III. Yanlış</del> — Kanun tam tersini söyler: işyeri hekimi ve iş güvenliği uzmanlarının hak ve yetkileri görevlerini yerine getirmeleri nedeniyle <em>kısıtlanamaz</em>. Hem hakları hem sözleşmeleri güvence altındadır.<br><br>
+    <del>IV. Yanlış</del> — Kanun tam tersini düzenler: İşyeri hekimi ve iş güvenliği uzmanları görevlerini "<em>mesleğin gerektirdiği etik ilkeler ve mesleki bağımsızlık içerisinde</em>" yürütür. Yani bu bağımsızlık işverenin keyfi talimatlarını reddetmeyi de kapsar; bağımsızlık işverenin talimatlarınca sınırlandırılamaz.
+  </div>
+</div>
+
+<!-- S2 -->
+<div class="q-card" id="q2">
+  <div class="q-header"><span class="q-num">Soru 2</span><span class="q-tag">Tanımlar</span><span class="q-tag">En Uygun</span></div>
+  <p class="q-text">Kanunda yer alan "risk" ve "tehlike" kavramları hakkında aşağıdakilerden hangisi <strong>en doğru</strong> açıklamayı yapmaktadır?</p>
+  <div class="options" data-q="2" data-answer="B">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Tehlike ve risk eş anlamlıdır; her ikisi de zarara uğratma potansiyelini ifade eder.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Tehlike, zarar verme potansiyelidir; risk ise bu tehlikeden kaynaklanan kayıp veya yaralanmanın meydana gelme ihtimalidir.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Risk, yalnızca işyerinin içinden gelen tehlikelerle ilgilidir; dışarıdan gelen tehlikeler kapsam dışıdır.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Tehlike, riskin bir alt kümesidir; risk değerlendirmesi yalnızca tehlikeli ve çok tehlikeli işyerleri için geçerlidir.</div>
+  </div>
+  <button class="q-submit" data-q="2">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp2"><div class="exp-title">Açıklama</div>
+    Kanuna göre <em>tehlike</em>: "işyerinde var olan ya da <em>dışarıdan gelebilecek</em>, çalışanı veya işyerini etkileyebilecek zarar veya hasar verme potansiyeli"dir. <em>Risk</em> ise: "tehlikeden kaynaklanacak kayıp, yaralanma ya da başka zararlı sonuç meydana gelme ihtimali"dir. Tehlike dışarıdan da gelebileceğinden C yanlıştır. D'deki hiyerarşi kanunda bulunmamaktadır.
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="q-card" id="q3">
+  <div class="q-header"><span class="q-num">Soru 3</span><span class="q-tag">Riskten Korunma İlkeleri</span><span class="q-tag">Olumsuz Köklü</span></div>
+  <p class="q-text">İşverenin yükümlülüklerini yerine getirirken esas alması gereken risklerden korunma ilkeleri arasında aşağıdakilerden hangisi <strong>yer almaz?</strong></p>
+  <div class="options" data-q="3" data-answer="D">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Tehlikeli olanı, tehlikesiz veya daha az tehlikeli olanla değiştirmek (ikame yöntemi)</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Toplu korunma tedbirlerine, kişisel korunma tedbirlerine göre öncelik vermek</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Risklerle kaynağında mücadele etmek</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> İş sağlığı ve güvenliği tedbirlerinin maliyetini çalışanlarla eşit paylaşmak</div>
+  </div>
+  <button class="q-submit" data-q="3">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp3"><div class="exp-title">Açıklama</div>
+    Kanun açıkça "İşveren, iş sağlığı ve güvenliği tedbirlerinin maliyetini <em>çalışanlara yansıtamaz</em>" demektedir. Maliyeti paylaştırmak değil, tamamını işverenin üstlenmesi esastır. A, B ve C doğrudan korunma ilkeleri arasında sayılmaktadır.
+  </div>
+</div>
+
+<!-- S4 -->
+<div class="q-card" id="q4">
+  <div class="q-header"><span class="q-num">Soru 4</span><span class="q-tag">Tanımlar — Nicel</span><span class="q-tag">Tek Doğru</span></div>
+  <p class="q-text">Kanuna göre "genç çalışan" ifadesi hangi yaş aralığını kapsamaktadır?</p>
+  <div class="options" data-q="4" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> On dört yaşını bitirmiş ancak on yedi yaşını doldurmamış çalışan</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> On dört yaşını bitirmiş ancak on sekiz yaşını doldurmamış çalışan</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> On beş yaşını bitirmiş ancak on sekiz yaşını doldurmamış çalışan</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> On altı yaşını bitirmiş ancak on sekiz yaşını doldurmamış çalışan</div>
+  </div>
+  <button class="q-submit" data-q="4">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp4"><div class="exp-title">Açıklama</div>
+    Kanun, "genç çalışan" tanımını açık biçimde <em>on beş yaşını bitirmiş ancak on sekiz yaşını doldurmamış çalışan</em> olarak yapmaktadır.
+  </div>
+</div>
+
+<!-- S5 -->
+<div class="q-card" id="q5">
+  <div class="q-header"><span class="q-num">Soru 5</span><span class="q-tag">İSG Hizmetleri — Nicel</span><span class="q-tag">Uygulama</span></div>
+  <p class="q-text">Bakanlık tarafından ilan edilen eğitimleri tamamlamak şartıyla iş sağlığı ve güvenliği hizmetlerini bizzat yürütmek isteyen işverenin tabi olduğu iki koşul aşağıdakilerden hangisinde <strong>eksiksiz ve doğru</strong> verilmiştir?</p>
+  <div class="options" data-q="5" data-answer="A">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> İşyerinin az tehlikeli sınıfta yer alması VE çalışan sayısının 50'den az olması</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> İşyerinin tehlikeli sınıfta yer alması VE çalışan sayısının 10'dan az olması</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> İşyerinin az tehlikeli sınıfta yer alması VE çalışan sayısının 10'dan az olması</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> İşyerinin tehlikeli veya az tehlikeli sınıfta yer alması VE çalışan sayısının 50'den az olması</div>
+  </div>
+  <button class="q-submit" data-q="5">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp5"><div class="exp-title">Açıklama</div>
+    Kanunun 6. maddesi: "<em>50'den az çalışanı bulunan ve az tehlikeli sınıfta yer alan</em> işyeri işverenleri... Bakanlıkça ilan edilen eğitimleri tamamlamak şartıyla... hizmetleri yürütebilirler." Her iki koşul birlikte aranmaktadır.
+  </div>
+</div>
+
+<!-- S6 -->
+<div class="q-card" id="q6">
+  <div class="q-header"><span class="q-num">Soru 6</span><span class="q-tag">İSG Hizmetleri — Nicel</span><span class="q-tag">Senaryo</span></div>
+  <div class="q-scenario">Çok tehlikeli sınıfta faaliyet gösteren A işyerinde 8 çalışan; B işyerinde ise 12 çalışan bulunmaktadır. Her iki işyeri de iş güvenliği uzmanı ve işyeri hekimi görevlendirmiştir.</div>
+  <p class="q-text">"Diğer sağlık personeli" görevlendirme yükümlülüğü bakımından aşağıdakilerden hangisi <strong>doğrudur?</strong></p>
+  <div class="options" data-q="6" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Her iki işyeri de "diğer sağlık personeli" görevlendirmek zorundadır.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Yalnızca A işyeri "diğer sağlık personeli" görevlendirmek zorundadır.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Yalnızca B işyeri "diğer sağlık personeli" görevlendirmek zorundadır; A işyerinde bu yükümlülük yoktur.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Her iki işyeri de bu yükümlülükten muaftır; çünkü hekimleri görevlendirmiştir.</div>
+  </div>
+  <button class="q-submit" data-q="6">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp6"><div class="exp-title">Açıklama</div>
+    Kanun, çok tehlikeli sınıftaki işyerlerinde diğer sağlık personeli zorunluluğunu <em>10 ve daha fazla çalışan</em> şartına bağlamaktadır. A işyerinde 8 çalışan olduğundan yükümlülük doğmaz; B işyerinde 12 çalışan olduğundan <em>zorunluluk vardır</em>.
+  </div>
+</div>
+
+<!-- S7 -->
+<div class="q-card" id="q7">
+  <div class="q-header"><span class="q-num">Soru 7</span><span class="q-tag">Uzman / Hekim Yükümlülükleri</span><span class="q-tag">Nicel — Birleşik</span></div>
+  <p class="q-text"><strong>Bildirim yapmaması</strong> hâlinde ve <strong>kötü niyetle gerçek dışı bildirim</strong> yapması hâlinde işyeri hekimine uygulanacak yaptırımların doğru eşleştirildiği seçenek hangisidir?</p>
+  <div class="options" data-q="7" data-answer="B">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Bildirim yapmama → İlk seferinde 6 ay askı; kötü niyetli gerçek dışı bildirim → 3 ay askı</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Bildirim yapmama → İlk seferinde 3 ay, tekrarında 6 ay askı; kötü niyetli gerçek dışı bildirim → 6 ay askı</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Bildirim yapmama → Her seferinde 6 ay askı; kötü niyetli gerçek dışı bildirim → 1 yıl askı</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Bildirim yapmama → İlk seferinde 3 ay, tekrarında 6 ay askı; kötü niyetli gerçek dışı bildirim → 3 ay askı</div>
+  </div>
+  <button class="q-submit" data-q="7">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp7"><div class="exp-title">Açıklama</div>
+    Bildirim yapmayan işyeri hekimi veya İSG uzmanının belgesi <em>önce 3 ay, tekrarında 6 ay</em> askıya alınır. Kötü niyetle gerçek dışı bildirimde bulunduğu mahkemece tespit edilirse <em>6 ay</em> askıya alınır. OSGB için ayrı düzenleme: ilk 6 ay, tekrarında 1 yıl.
+  </div>
+</div>
+
+<!-- S8 -->
+<div class="q-card" id="q8">
+  <div class="q-header"><span class="q-num">Soru 8</span><span class="q-tag">Hukuki Yaptırım</span><span class="q-tag">Nicel / Uygulama</span></div>
+  <div class="q-scenario">İSG uzmanı Ayşe Hanım, patlama riskini işverene yazılı bildirmiş; işveren gerekli tedbirleri almayı reddetmiştir. Ayşe Hanım Bakanlığa bildirimde bulunmuş; bunun üzerine işveren iş sözleşmesini feshetmiştir. Aylık sözleşme ücreti 25.000 TL'dir.</div>
+  <p class="q-text">Mahkemenin hükmedebileceği tazminat için <strong>alt sınır</strong> nedir?</p>
+  <div class="options" data-q="8" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> 75.000 TL (3 aylık ücret)</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> 150.000 TL (6 aylık ücret)</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> 300.000 TL (12 aylık ücret)</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Kanun alt sınır öngörmemektedir; hakim takdir yetkisini kullanır.</div>
+  </div>
+  <button class="q-submit" data-q="8">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp8"><div class="exp-title">Açıklama</div>
+    Kanun, bu bildirim nedeniyle sözleşmesi feshedilen uzman veya hekim için "<em>bir yıllık sözleşme ücreti tutarından az olmamak üzere</em>" tazminata hükmedileceğini düzenlemiştir. 25.000 × 12 = <em>300.000 TL</em> alt sınırdır.
+  </div>
+</div>
+
+<!-- S9 -->
+<div class="q-card" id="q9">
+  <div class="q-header"><span class="q-num">Soru 9</span><span class="q-tag">İSG Hizmetlerinin Desteklenmesi</span><span class="q-tag">Birleşik</span></div>
+  <p class="q-text">İSG hizmetlerinin Bakanlıkça desteklenmesine ilişkin aşağıdaki ifadelerin hangisi veya hangileri <strong>doğrudur?</strong></p>
+  <div class="q-scenario">
+    I. Kamu kurum ve kuruluşları hariç ondan az çalışanı bulunan çok tehlikeli ve tehlikeli sınıfta yer alan işyerleri destekten yararlanabilir.<br><br>
+    II. Destek giderleri, kısa vadeli sigorta kolları için toplanan primlerden SGK tarafından finanse edilir.<br><br>
+    III. Sigortalılık bildirimi yapmadığı tespit edilen işveren, ödemeler yasal faiziyle tahsil edildikten sonra destekten 3 yıl süreyle faydalanamaz.<br><br>
+    IV. Cumhurbaşkanı, az tehlikeli sınıfta yer alan işyerlerinin de bu destekten yararlanmasına karar verebilir.
+  </div>
+  <div class="options" data-q="9" data-answer="D">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Yalnız I ve II</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Yalnız II ve III</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> I, II ve III</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> I, II, III ve IV — hepsi doğrudur</div>
+  </div>
+  <button class="q-submit" data-q="9">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp9"><div class="exp-title">Açıklama</div>
+    <em>I. Doğru</em> — Kanun 7. madde: "Kamu kurum ve kuruluşları hariç <em>ondan az</em> çalışanı bulunanlardan çok tehlikeli ve tehlikeli sınıfta yer alan işyerleri faydalanabilir."<br><br>
+    <em>II. Doğru</em> — Kısa vadeli sigorta kolları primleri kaynak aktarılmak suretiyle SGK finanse eder.<br><br>
+    <em>III. Doğru</em> — Sigortalılık bildirimi yapılmayanlar <em>3 yıl</em> süreyle destekten men edilir.<br><br>
+    <em>IV. Doğru</em> — Cumhurbaşkanı az tehlikeli sınıftaki işyerlerinin de yararlanmasına karar verebilir.
+  </div>
+</div>
+
+<!-- S10 -->
+<div class="q-card" id="q10">
+  <div class="q-header"><span class="q-num">Soru 10</span><span class="q-tag">İş Kazası &amp; Meslek Hastalığı Bildirimi</span><span class="q-tag">Nicel / Eşleştirme</span></div>
+  <p class="q-text">Bildirim yükümlülükleri ile süreler eşleştirilmiştir. Yalnızca <strong>doğru olan eşleştirmeyi</strong> seçiniz.</p>
+  <div class="options" data-q="10" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> İşveren, iş kazasını → 5 iş günü içinde SGK'ya bildirir; yetkilendirilmiş sağlık sunucusu, meslek hastalığını → en geç 10 gün içinde SGK'ya bildirir.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> İşveren, iş kazasını → 3 iş günü içinde SGK'ya bildirir; sağlık hizmeti sunucusu, meslek hastalığını → 30 gün içinde bildirir.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> İşveren, iş kazasını → 3 iş günü içinde SGK'ya bildirir; yetkilendirilmiş sağlık sunucusu, meslek hastalığı tanısı koyduğu vakayı → en geç 10 gün içinde SGK'ya bildirir.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> İşveren, iş kazasını → 3 takvim günü içinde SGK'ya bildirir; sağlık sunucusu, meslek hastalığını → 10 iş günü içinde bildirir.</div>
+  </div>
+  <button class="q-submit" data-q="10">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp10"><div class="exp-title">Açıklama</div>
+    İşveren iş kazalarını <em>kazadan sonraki 3 iş günü içinde</em> SGK'ya bildirir. Yetkilendirilmiş sağlık hizmeti sunucuları, meslek hastalığı tanısı koydukları vakaları <em>en geç 10 gün içinde</em> (takvim günü) SGK'ya bildirir. A şıkkındaki "5 iş günü" ve D şıkkındaki "takvim günü / iş günü" karıştırması yanlıştır.
+  </div>
+</div>
+
+<!-- S11 -->
+<div class="q-card" id="q11">
+  <div class="q-header"><span class="q-num">Soru 11</span><span class="q-tag">Sağlık Gözetimi — Nicel</span><span class="q-tag">Matris</span></div>
+  <p class="q-text">İşin devamı süresince gerçekleştirilmesi gereken periyodik sağlık muayenelerinin tehlike sınıfına göre süreleri için aşağıdaki tablodan hangisi <strong>tamamen doğrudur?</strong></p>
+  <div class="options" data-q="11" data-answer="B">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Az tehlikeli → 3 yılda bir; Tehlikeli → 2 yılda bir; Çok tehlikeli → 1 yılda bir; Özel politika grubu → 6 ayda bir</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Az tehlikeli → 5 yılda bir; Tehlikeli → 3 yılda bir; Çok tehlikeli → 1 yılda bir; Özel politika grubu → 6 ayda bir</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Az tehlikeli → 5 yılda bir; Tehlikeli → 2 yılda bir; Çok tehlikeli → 1 yılda bir; Özel politika grubu → 1 yılda bir</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Az tehlikeli → 3 yılda bir; Tehlikeli → 3 yılda bir; Çok tehlikeli → 2 yılda bir; Özel politika grubu → 6 ayda bir</div>
+  </div>
+  <button class="q-submit" data-q="11">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp11"><div class="exp-title">Açıklama</div>
+    Az tehlikeli → <em>5 yılda bir</em>, Tehlikeli → <em>3 yılda bir</em>, Çok tehlikeli → <em>1 yılda bir</em>, Özel politika gerektiren gruplar (gebe, genç, yaşlı, engelli vb.) → <em>6 ayda bir</em>.
+  </div>
+</div>
+
+<!-- S12 -->
+<div class="q-card" id="q12">
+  <div class="q-header"><span class="q-num">Soru 12</span><span class="q-tag">Sağlık Raporu</span><span class="q-tag">Güncel Değişiklik</span></div>
+  <p class="q-text"><strong>50'den az çalışanı bulunan ve az tehlikeli</strong> işyerleri için sağlık raporları hangi sağlık profesyonellerinden alınabilir?</p>
+  <div class="options" data-q="12" data-answer="D">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Yalnızca kamu hizmet sunucularından</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> SGK'ya bağlı hastaneler veya üniversite hastanelerinden</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Aile hekimleri veya herhangi bir uzman hekimden</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Kamu hizmet sunucuları, aile hekimleri veya ÇASMERlerden (Çalışan Sağlığı Merkezlerinden)</div>
+  </div>
+  <button class="q-submit" data-q="12">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp12"><div class="exp-title">Açıklama</div>
+    Kanunun 15. maddesi: 50'den az çalışanı bulunan ve az tehlikeli sınıftaki işyerleri için raporlar kamu hizmet sunucuları veya aile hekimlerinden alınabilir. 2025 yılı değişikliğiyle <em>ÇASMERler</em> de bu listeye eklenmiştir. B şıkkındaki SGK/üniversite hastaneleri, C şıkkındaki "herhangi bir uzman hekim" kanunda sayılmamaktadır.
+  </div>
+</div>
+
+<!-- S13 -->
+<div class="q-card" id="q13">
+  <div class="q-header"><span class="q-num">Soru 13</span><span class="q-tag">Çalışanların Eğitimi</span><span class="q-tag">Olumsuz Köklü / Nicel</span></div>
+  <p class="q-text">Çalışanların eğitimi konusunda aşağıdaki ifadelerden hangisi <strong>yanlıştır?</strong></p>
+  <div class="options" data-q="13" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Herhangi bir sebeple 6 aydan fazla süreyle işten uzak kalanlara, tekrar işe başlatılmadan önce bilgi yenileme eğitimi verilir.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Eğitim maliyeti çalışanlara yansıtılamaz; eğitimlerde geçen süre çalışma süresinden sayılır.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Eğitim süreleri haftalık çalışma süresini aşsa bile bu süreler fazla çalışma kapsamına girmez.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Tehlikeli ve çok tehlikeli sınıftaki işlerde mesleki eğitim aldığını belgeleyemeyenler çalıştırılamaz.</div>
+  </div>
+  <button class="q-submit" data-q="13">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp13"><div class="exp-title">Açıklama</div>
+    C şıkkı yanlıştır. Kanun: "eğitim sürelerinin haftalık çalışma süresinin üzerinde olması hâlinde bu süreler <em>fazla sürelerle çalışma veya fazla çalışma olarak değerlendirilir</em>."
+  </div>
+</div>
+
+<!-- S14 -->
+<div class="q-card" id="q14">
+  <div class="q-header"><span class="q-num">Soru 14</span><span class="q-tag">Çalışan Temsilcisi — Nicel</span><span class="q-tag">Sayısal Uygulama</span></div>
+  <p class="q-text">Aşağıdaki işyerlerinde çalışan sayısına göre görevlendirilmesi gereken çalışan temsilci sayısı <strong>hangisinde doğru verilmiştir?</strong></p>
+  <div class="options" data-q="14" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> 30 çalışan → 2 temsilci; 250 çalışan → 3 temsilci; 800 çalışan → 4 temsilci</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> 30 çalışan → 1 temsilci; 250 çalışan → 4 temsilci; 800 çalışan → 5 temsilci</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> 30 çalışan → 1 temsilci; 250 çalışan → 3 temsilci; 800 çalışan → 4 temsilci</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> 30 çalışan → 1 temsilci; 250 çalışan → 3 temsilci; 800 çalışan → 5 temsilci</div>
+  </div>
+  <button class="q-submit" data-q="14">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp14"><div class="exp-title">Açıklama</div>
+    Kanunun 20. maddesi basamakları: 2–50 → 1, 51–100 → 2, 101–500 → 3, 501–1.000 → 4, 1.001–2.000 → 5, 2.001+ → 6.<br>
+    30 → (2–50 bandı) <em>1 temsilci</em>; 250 → (101–500 bandı) <em>3 temsilci</em>; 800 → (501–1.000 bandı) <em>4 temsilci</em>.
+  </div>
+</div>
+
+<!-- S15 -->
+<div class="q-card" id="q15">
+  <div class="q-header"><span class="q-num">Soru 15</span><span class="q-tag">İSG Kurulu — Nicel</span><span class="q-tag">Senaryo</span></div>
+  <div class="q-scenario">Bir üretim tesisinde işçiler 4 aylık mevsimlik işlerde çalışmaktadır. Çalışan sayısı ise 120 kişidir.</div>
+  <p class="q-text">Bu işyerinde İSG Kurulu oluşturma yükümlülüğü doğar mı?</p>
+  <div class="options" data-q="15" data-answer="B">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Evet; 50 ve üzeri çalışan sayısı yeterlidir.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Hayır; çalışan sayısı koşulu sağlansa da "altı aydan fazla süren sürekli işler" şartı karşılanmamaktadır.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Evet; 100 çalışanı aşan işyerlerinde süre koşulu aranmaz.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Hayır; yalnızca tehlikeli ve çok tehlikeli sınıf işyerlerinde kurul zorunludur.</div>
+  </div>
+  <button class="q-submit" data-q="15">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp15"><div class="exp-title">Açıklama</div>
+    Kanunun 22. maddesi iki koşulu birlikte arar: <em>50 ve daha fazla çalışan</em> VE <em>altı aydan fazla süren sürekli işler</em>. 4 aylık mevsimlik iş bu ikinci koşulu karşılamaz; yükümlülük doğmaz.
+  </div>
+</div>
+
+<!-- S16 -->
+<div class="q-card" id="q16">
+  <div class="q-header"><span class="q-num">Soru 16</span><span class="q-tag">Çalışmaktan Kaçınma Hakkı</span><span class="q-tag">Uygulama</span></div>
+  <div class="q-scenario">Makine operatörü Mehmet, tezgahın güvenlik tertibatının arızalı olduğunu fark etmiştir. Amiri "yarın bakacağız, bugün devam et" demiştir.</div>
+  <p class="q-text">Mehmet'in izleyebileceği <strong>en doğru yasal yol</strong> aşağıdakilerden hangisidir?</p>
+  <div class="options" data-q="16" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Doğrudan işyerini terk ederek güvenli yere gidebilir; hiçbir merciye başvurması gerekmez.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Yalnızca işverene başvurarak tehlikenin tespitini talep eder; işveren lehine karar verirse çalışmayı bırakabilir.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Kurul varsa kurula, kurulun bulunmadığı işyerinde işverene başvurarak durumun tespitini ve tedbir alınmasına karar verilmesini talep eder; lehine karar çıkarsa tedbir alınıncaya kadar çalışmaktan kaçınabilir; bu sürede yasal hakları korunur.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Amirinin talebi üzerine çalışmaya devam etmek zorundadır; ancak kaza sonrası tazminat talep edebilir.</div>
+  </div>
+  <button class="q-submit" data-q="16">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp16"><div class="exp-title">Açıklama</div>
+    Kanunun 13. maddesi: Ciddi ve yakın tehlike ile karşılaşan çalışan <em>önce kurula (yoksa işverene)</em> başvurarak tehlikenin tespitini ister. Lehine karar çıkarsa gerekli tedbirler alınıncaya kadar çalışmaktan kaçınabilir; ücreti ve tüm kanuni hakları korunur. Tehlikenin <em>önlenemez</em> olduğu durumlarda bu prosedüre uymadan doğrudan güvenli yere gidilebilir.
+  </div>
+</div>
+
+<!-- S17 -->
+<div class="q-card" id="q17">
+  <div class="q-header"><span class="q-num">Soru 17</span><span class="q-tag">İşin Durdurulması — Nicel</span><span class="q-tag">Kritik Süre</span></div>
+  <p class="q-text">İşin durdurulması sürecine ilişkin aşağıdaki ifadelerden hangisi <strong>doğrudur?</strong></p>
+  <div class="options" data-q="17" data-answer="D">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> İş güvenliği uzmanı, hayati tehlike tespit ederse derhal işi durdurabilir.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Teftişe yetkili bir müfettişin talebiyle Çalışma ve İş Kurumu İl Müdürü işi durdurur.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> 3 iş müfettişinden oluşan heyet, tespit tarihinden itibaren 5 gün içinde işin durdurulmasına karar verir.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> 3 iş müfettişinden oluşan heyet tespit tarihinden itibaren 2 gün içinde karar verir; ancak acil hâllerde tespiti yapan müfettiş heyet karar alıncaya kadar işi tek başına durdurabilir.</div>
+  </div>
+  <button class="q-submit" data-q="17">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp17"><div class="exp-title">Açıklama</div>
+    Kanunun 25. maddesi: Teftişe yetkili bir müfettişin tespiti üzerine <em>3 müfettişten oluşan heyet</em>, tespit tarihinden itibaren <em>2 gün içinde</em> karar verebilir. Acil hâllerde tespiti yapan müfettiş işi <em>tek başına</em> durdurabilir. İSG uzmanının işi durdurma yetkisi yoktur.
+  </div>
+</div>
+
+<!-- S18 -->
+<div class="q-card" id="q18">
+  <div class="q-header"><span class="q-num">Soru 18</span><span class="q-tag">İşin Durdurulması — Nicel</span><span class="q-tag">Prosedür</span></div>
+  <p class="q-text">İşin durdurulması kararının uygulanması ve işverenin itirazına ilişkin ifade gruplarından hangisinin <strong>tamamı doğrudur?</strong></p>
+  <div class="options" data-q="18" data-answer="B">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Karar mülki idare amirine 2 gün içinde gönderilir; mülki idare amiri 48 saat içinde kararı icra eder; işveren 10 iş günü içinde itiraz edebilir.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Karar 1 gün içinde mülki idare amirine ve Çalışma ve İş Kurumu İl Müdürlüğüne gönderilir; mülki idare amiri 24 saat içinde kolluk marifetiyle uygular; acil hâllerde aynı gün; işveren 6 iş günü içinde itiraz edebilir; mahkeme 6 iş günü içinde kesin karara bağlar.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Karar 2 gün içinde mülki idare amirine gönderilir; mülki idare amiri 24 saat içinde uygular; işveren 6 takvim günü içinde itiraz edebilir.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Karar mülki idare amirine 1 gün içinde gönderilir; mülki idare amiri 48 saat içinde uygular; itiraz kararın uygulanmasını durdurur.</div>
+  </div>
+  <button class="q-submit" data-q="18">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp18"><div class="exp-title">Açıklama</div>
+    Karar → <em>1 gün içinde</em> mülki idare amiri + Çalışma ve İş Kurumu İl Müdürlüğüne. Mülki idare amiri → <em>24 saat içinde kolluk marifetiyle</em> uygular (acil hâllerde aynı gün). İşveren → <em>6 iş günü içinde</em> itiraz edebilir. İtiraz kararın uygulanmasını <em>etkilemez</em>. Mahkeme → <em>6 iş günü içinde</em> kesin karar.
+  </div>
+</div>
+
+<!-- S19 -->
+<div class="q-card" id="q19">
+  <div class="q-header"><span class="q-num">Soru 19</span><span class="q-tag">İşin Durdurulması — Nicel</span><span class="q-tag">Süreler / Yaptırım</span></div>
+  <p class="q-text">İşin durdurulmasıyla ilgili aşağıdaki süre ve yaptırımlara ilişkin ifadelerden hangisi <strong>doğrudur?</strong></p>
+  <div class="options" data-q="19" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> İşveren hususları giderdiğini bildirirse en geç 3 gün içinde inceleme yapılır; izinsiz çalışma yaptırana 1–3 yıl hapis cezası verilir.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> İşveren hususları giderdiğini bildirirse en geç 7 gün içinde inceleme yapılır; izinsiz çalışma yaptırana 1–3 yıl hapis cezası verilir.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> İşveren hususları giderdiğini bildirirse en geç 7 gün içinde inceleme yapılır; izinsiz çalışma yaptırana 3–5 yıl hapis cezası verilir.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> İşveren hususları giderdiğini bildirirse en geç 10 gün içinde inceleme yapılır; izinsiz çalışma yaptırana 3–5 yıl hapis cezası verilir.</div>
+  </div>
+  <button class="q-submit" data-q="19">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp19"><div class="exp-title">Açıklama</div>
+    Kanunun 25. maddesi: İşverenin durdurma gerekçelerini giderdiğini yazılı bildirmesi hâlinde <em>en geç yedi gün içinde</em> inceleme yapılır. Durdurulan işyerinde izinsiz çalışma yaptırana <em>üç yıldan beş yıla kadar</em> hapis cezası verilir.
+  </div>
+</div>
+
+<!-- S20 -->
+<div class="q-card" id="q20">
+  <div class="q-header"><span class="q-num">Soru 20</span><span class="q-tag">Bağımlılık Yapan Maddeler</span><span class="q-tag">Olumsuz Köklü</span></div>
+  <p class="q-text">İşyerinde alkollü içki kullanma yasağından <strong>muaf tutulmayanlar</strong> aşağıdakilerden hangisidir?</p>
+  <div class="options" data-q="20" data-answer="D">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Alkollü içki yapılan işyerinde üretileni denetlemekle görevlendirilen çalışanlar</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Kapalı kaplarda alkollü içki satılan işyerinde işin gereği alkollü içki içmek zorunda kalanlar</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> İşinin niteliği gereği müşterilerle birlikte alkollü içki içmek zorunda olanlar</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Mesai saatleri dışında ve işyeri dışında alkollü içki tüketen çalışanlar</div>
+  </div>
+  <button class="q-submit" data-q="20">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp20"><div class="exp-title">Açıklama</div>
+    Kanun üç istisnayı açıkça sayar: (A) üretimi denetleyenler, (B) satış yerinde içmek zorunda olanlar, (C) müşterilerle içmek zorunda olanlar. D şıkkındaki durum (mesai ve işyeri dışı tüketim) kanundaki istisnalar arasında yer almaz.
+  </div>
+</div>
+
+<!-- S21 -->
+<div class="q-card" id="q21">
+  <div class="q-header"><span class="q-num">Soru 21</span><span class="q-tag">İdari Para Cezaları — Nicel</span><span class="q-tag">Matris</span></div>
+  <p class="q-text">50 ve daha fazla çalışanı bulunan, <strong>tehlikeli sınıf</strong>ta yer alan bir işyerine uygulanacak idari para cezası, temel miktara göre kaç oranında artırılarak uygulanır?</p>
+  <div class="options" data-q="21" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> %25 artırılarak</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> %50 artırılarak</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> %100 artırılarak</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> %200 artırılarak</div>
+  </div>
+  <button class="q-submit" data-q="21">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp21"><div class="exp-title">Açıklama</div>
+    50 ve daha fazla çalışanı bulunan tehlikeli sınıf işyeri için artış oranı <em>%100</em>'dür. Tam tablo:
+    <table class="exp-table">
+      <tr><th>Çalışan</th><th>Az Tehlikeli</th><th>Tehlikeli</th><th>Çok Tehlikeli</th></tr>
+      <tr><td>10'dan az</td><td>%0</td><td>+%25</td><td>+%50</td></tr>
+      <tr><td>10–49</td><td>%0</td><td>+%50</td><td>+%100</td></tr>
+      <tr><td class="hl">50 ve üzeri</td><td>+%50</td><td class="hl">+%100</td><td>+%200</td></tr>
+    </table>
+    Not: Çalışan sayısıyla çarpılarak uygulanan cezalarda bu oranlar uygulanmaz.
+  </div>
+</div>
+
+<!-- S22 -->
+<div class="q-card" id="q22">
+  <div class="q-header"><span class="q-num">Soru 22</span><span class="q-tag">Kamu Personeli Görevlendirme</span><span class="q-tag">Nicel</span></div>
+  <p class="q-text">Kamu kuruluşlarındaki İSG uzmanı niteliğini haiz personelin diğer kamu kuruluşlarında görevlendirilmesinde ilave ödeme gösterge rakamı ve aylık azami görevlendirme saati için hangisi <strong>doğrudur?</strong></p>
+  <div class="options" data-q="22" data-answer="B">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Gösterge rakamı 100; aylık azami 60 saat dikkate alınır.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Gösterge rakamı 200; aylık azami 80 saat dikkate alınır; bu ödemeden yalnızca damga vergisi kesintisi yapılır.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Gösterge rakamı 200; aylık azami 100 saat dikkate alınır; ödemeden gelir vergisi ve damga vergisi kesilir.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Gösterge rakamı 300; aylık azami 80 saat dikkate alınır; ödemeden hiçbir kesinti yapılmaz.</div>
+  </div>
+  <button class="q-submit" data-q="22">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp22"><div class="exp-title">Açıklama</div>
+    Kanunun 8. maddesi: Her saat için "(200) gösterge rakamının memur aylık katsayısıyla çarpımı tutarında ilave ödeme yapılır." Bu ödemeden <em>damga vergisi hariç herhangi bir kesinti yapılmaz</em>. Günlük mesai saatlerine bağlı kalmak kaydıyla aylık toplam <em>80 saatten fazla olan</em> görevlendirmeler dikkate alınmaz.
+  </div>
+</div>
+
+<!-- S23 -->
+<div class="q-card" id="q23">
+  <div class="q-header"><span class="q-num">Soru 23</span><span class="q-tag">Ölümlü Kaza / İhale Yasağı</span><span class="q-tag">Nicel</span></div>
+  <p class="q-text">Ölümlü iş kazası meydana gelen maden işyerinde kusuru yargı kararıyla tespit edilen işverenin kamu ihalelerine katılmaktan yasaklanmasına ilişkin aşağıdakilerden hangisi <strong>doğrudur?</strong></p>
+  <div class="options" data-q="23" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> İşveren, kazanın gerçekleştiği tarihten itibaren 1 yıl süreyle kamu ihalelerine katılamaz.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Herhangi bir iş kolunda ölümlü kaza olan işveren, yargı kararıyla 2 yıl süreyle yasaklanır.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Yalnızca maden işyerlerinde, kusuru yargı kararıyla tespit edilen işveren, mahkeme tarafından 2 yıl süreyle kamu ihalelerine katılmaktan yasaklanır; karar Kamu İhale Kurumuna gönderilir ve internet sayfasında ilan edilir.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Ölümlü kaza olan tüm işyerlerinde işveren, Bakanlık kararıyla 3 yıl süreyle ihaleye katılmaktan men edilir.</div>
+  </div>
+  <button class="q-submit" data-q="23">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp23"><div class="exp-title">Açıklama</div>
+    Bu hüküm <em>yalnızca maden işyerlerini</em> kapsar. Kusur yargıca tespit edilmeli, yasak süresi <em>2 yıl</em>dır. Kararı <em>mahkeme</em> verir. Karar Kamu İhale Kurumuna gönderilir ve internet sayfasında ilan edilir.
+  </div>
+</div>
+
+<!-- S24 -->
+<div class="q-card" id="q24">
+  <div class="q-header"><span class="q-num">Soru 24</span><span class="q-tag">İş Kazası Tanımı</span><span class="q-tag">Senaryo / Yorum</span></div>
+  <div class="q-scenario">Bir inşaat çalışanı yüksekten düşme kazası geçirmiş; kaza anında fiziksel yaralanma tespit edilmemiş ve taburcu edilmiştir. Aradan 4 ay geçtikten sonra kazaya bağlı ağır travma sonrası stres bozukluğu (TSSB) teşhisi konulmuş ve çalışan ruhen engelli hâle gelmiştir.</div>
+  <p class="q-text">Bu olay, kanun kapsamında iş kazası olarak değerlendirilebilir mi?</p>
+  <div class="options" data-q="24" data-answer="A">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Evet; kanun "vücut bütünlüğünü ruhen ya da bedenen engelli hâle getiren olay" ifadesini kullanmaktadır ve engelli hâlin sonradan ortaya çıkması iş kazası niteliğini ortadan kaldırmaz.</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Hayır; iş kazası sayılabilmesi için fiziksel yaralanmanın kaza anında gerçekleşmesi gerekir.</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Hayır; psikolojik rahatsızlıklar iş kazası değil, meslek hastalığı olarak değerlendirilebilir.</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> Evet; ancak yalnızca fiziksel yaralanmanın da eşlik ettiği durumlarda ruhsal bozukluk iş kazası kapsamına alınır.</div>
+  </div>
+  <button class="q-submit" data-q="24">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp24"><div class="exp-title">Açıklama</div>
+    Kanundaki iş kazası tanımı: "İşyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü <em>ruhen ya da bedenen</em> engelli hâle getiren olay." İki kritik unsur: (1) <em>ruhen</em> engelli hâle getirmek de kapsama girer; (2) engellilik durumunun kazadan sonra ortaya çıkması niteliği ortadan kaldırmaz.
+  </div>
+</div>
+
+<!-- S25 -->
+<div class="q-card" id="q25">
+  <div class="q-header"><span class="q-num">Soru 25</span><span class="q-tag">İş Kazası Tanımı</span><span class="q-tag">Birleşik / Analitik</span></div>
+  <p class="q-text">İş kazası tanımına ilişkin aşağıdaki ifadelerin hangisi veya hangileri <strong>doğrudur?</strong></p>
+  <div class="q-scenario">
+    I. İş kazasının bu kapsamda sayılabilmesi için çalışanın vücut bütünlüğünü yalnızca bedenen engelli hâle getirmesi yeterlidir; ruhsal zarar bu kapsamda değerlendirilemez.<br><br>
+    II. Tanımda "ölüme sebebiyet veren veya vücut bütünlüğünü ruhen ya da bedenen engelli hâle getiren olay" ifadesi yer almaktadır.<br><br>
+    III. İşin yürütümü nedeniyle meydana gelen kaza, yalnızca işyerinin fiziksel sınırları içinde gerçekleşmişse iş kazası sayılır.<br><br>
+    IV. Kanuna göre iş kazası; işyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü ruhen ya da bedenen engelli hâle getiren olaydır.
+  </div>
+  <div class="options" data-q="25" data-answer="C">
+    <div class="opt" data-val="A"><span class="opt-key">A</span> Yalnız II</div>
+    <div class="opt" data-val="B"><span class="opt-key">B</span> Yalnız II ve III</div>
+    <div class="opt" data-val="C"><span class="opt-key">C</span> Yalnız II ve IV</div>
+    <div class="opt" data-val="D"><span class="opt-key">D</span> I, II ve III</div>
+  </div>
+  <button class="q-submit" data-q="25">Cevabı Kontrol Et</button>
+  <div class="explanation" id="exp25"><div class="exp-title">Açıklama</div>
+    <del>I. Yanlış</del> — Tanım "<em>ruhen ya da bedenen</em>" demektedir; ruhsal zarar da kapsama dahildir.<br><br>
+    <em>II. Doğru</em> — Kanundaki iş kazası tanımının birebir ifadesidir.<br><br>
+    <del>III. Yanlış</del> — Tanım "işyerinde <em>veya işin yürütümü nedeniyle</em>" demektedir; kaza işyeri dışında da gerçekleşebilir.<br><br>
+    <em>IV. Doğru</em> — Bu, kanundaki iş kazası tanımının birebir ifadesidir: işyerinde veya işin yürütümü nedeniyle meydana gelen, ölüme sebebiyet veren veya vücut bütünlüğünü <em>ruhen ya da bedenen</em> engelli hâle getiren olay.
+  </div>
+</div>
+
+<!-- SONUÇ -->
+<div id="result-screen">
+  <h2>📋 Sınav Tamamlandı</h2>
+  <div class="score-frac" id="score-final">–</div>
+  <p class="score-pct" id="score-pct">–</p>
+  <div class="result-bar-outer"><div class="result-bar" id="result-bar" style="width:0%"></div></div>
+  <p class="verdict" id="verdict"></p>
+  <p class="verdict-sub" id="verdict-sub"></p>
+  <button class="btn-retry" onclick="location.reload()">↺ Testi Yeniden Başlat</button>
+</div>
+<div id="answer-key">
+  <div class="ak-title">🗝 Cevap Anahtarı ve Çözüm Özeti</div>
+  <div id="ak-rows"></div>
+</div>
+
+</div>
+<script>
+const questions=[
+  {id:1,answer:'A'},{id:2,answer:'B'},{id:3,answer:'D'},{id:4,answer:'C'},
+  {id:5,answer:'A'},{id:6,answer:'C'},{id:7,answer:'B'},{id:8,answer:'C'},
+  {id:9,answer:'D'},{id:10,answer:'C'},{id:11,answer:'B'},{id:12,answer:'D'},
+  {id:13,answer:'C'},{id:14,answer:'C'},{id:15,answer:'B'},{id:16,answer:'C'},
+  {id:17,answer:'D'},{id:18,answer:'B'},{id:19,answer:'C'},{id:20,answer:'D'},
+  {id:21,answer:'C'},{id:22,answer:'B'},{id:23,answer:'C'},{id:24,answer:'A'},
+  {id:25,answer:'C'}
+];
+const state={answered:{},correct:0,wrong:0};
+function updateProgress(){
+  const total=questions.length,done=Object.keys(state.answered).length;
+  document.getElementById('progress-bar').style.width=(done/total*100)+'%';
+  document.getElementById('progress-label').textContent=done+' / '+total;
+  document.getElementById('score-live').textContent='✓ '+state.correct+' / ✗ '+state.wrong;
+}
+function setupQuestion(q){
+  const opts=document.querySelectorAll('#q'+q.id+' .opt');
+  const btn=document.querySelector('#q'+q.id+' .q-submit');
+  let chosen=null;
+  opts.forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      if(opt.classList.contains('disabled'))return;
+      opts.forEach(o=>o.classList.remove('selected'));
+      chosen=opt.dataset.val;
+      opt.classList.add('selected');
+      btn.disabled=false;
+    });
+  });
+  btn.addEventListener('click',()=>{
+    if(!chosen)return;
+    opts.forEach(o=>o.classList.add('disabled'));
+    btn.classList.add('hidden');
+    const isCorrect=chosen===q.answer;
+    opts.forEach(opt=>{
+      if(opt.dataset.val===q.answer){opt.classList.add('correct');opt.innerHTML+='<span class="tick">✓</span>';}
+      else if(opt.dataset.val===chosen&&!isCorrect){opt.classList.add('wrong');opt.innerHTML+='<span class="tick">✗</span>';}
+    });
+    document.getElementById('q'+q.id).classList.add(isCorrect?'answered-correct':'answered-wrong');
+    document.getElementById('exp'+q.id).classList.add('visible');
+    if(isCorrect)state.correct++;else state.wrong++;
+    state.answered[q.id]=isCorrect;
+    updateProgress();
+    if(Object.keys(state.answered).length===questions.length)setTimeout(showResult,600);
+  });
+  btn.disabled=true;
+}
+function showResult(){
+  const rs=document.getElementById('result-screen');
+  rs.style.display='block';rs.scrollIntoView({behavior:'smooth'});
+  const total=questions.length,pct=Math.round(state.correct/total*100);
+  document.getElementById('score-final').textContent=state.correct+' / '+total;
+  document.getElementById('score-pct').textContent='%'+pct+' başarı oranı';
+  setTimeout(()=>{document.getElementById('result-bar').style.width=pct+'%';},100);
+  let verdict,sub;
+  if(pct>=85){verdict='🏆 Mükemmel!';sub='Kanuna hâkimiyetiniz çok güçlü. Sınavda başarılar!';}
+  else if(pct>=70){verdict='👍 İyi';sub='Temel konuları kavradınız. Nicel detayları tekrar gözden geçirin.';}
+  else if(pct>=55){verdict='📚 Geliştirilebilir';sub='Uygulama ve süre sorularını yeniden çalışmanızı öneririz.';}
+  else{verdict='🔁 Tekrar Gerekli';sub='Kanunun tamamını sistematik olarak yeniden okuyunuz.';}
+  document.getElementById('verdict').textContent=verdict;
+  document.getElementById('verdict-sub').textContent=sub;
+  document.getElementById('answer-key').classList.add('visible');
+  const rows=document.getElementById('ak-rows');
+  rows.innerHTML='';
+  questions.forEach(q=>{
+    const isC=state.answered[q.id];
+    rows.innerHTML+='<div class="ak-row"><span class="ak-num">'+q.id+'.</span><span>'+(isC?'✅':'❌')+' Doğru Cevap: <strong>'+q.answer+'</strong></span><span class="ak-ans" style="color:'+(isC?'var(--correct)':'var(--wrong)')+'\">'+(isC?'DOĞRU':'YANLIŞ')+'</span></div>';
+  });
+}
+questions.forEach(q=>setupQuestion(q));
+updateProgress();
+</script>
+</body>
+</html>
